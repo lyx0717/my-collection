@@ -3,17 +3,12 @@ import { ArrowLeft, ArrowUpRight, Check, Copy, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import DockBar from '../../components/DockBar'
 import { useToast } from '../../components/Toast'
+import PromptPanel from '../PromptPanel'
+import { BOOK_CARD_PROMPT as PROMPT } from '../prompts'
 import { EFFECTS } from '../meta'
 import BookStage from './BookStage'
 import type { BookHinge, BookMotion } from './BookCard'
 
-const PROMPT = `做一个「书页卡片」交互：卡片平时和普通产品卡完全一样，鼠标悬停或键盘聚焦时，封面像精装书一样沿着书脊翻开，后面 4 张纸按扇形逐层跟出。
-- 封面保留现有卡片内容：48px 图标块、右上角箭头、标题、描述、分隔线下的元信息。
-- 层序：封面 → 4 张纸 → 背板；封面角度 42°，第 n 层角度 = 42 × 0.7^n，延迟 28ms × n；合上时反向延迟。
-- 所有层用 preserve-3d，transform-origin 在书脊；只动 transform 和 opacity。
-- 阴影用两块预先模糊好的实色形状（接触 + 环境），翻开时与更长更软的第二组交叉淡入，绝不用 box-shadow。
-- 纸页从书脊往外的暗部渐变，透明度按前一层与本层的角度差计算。
-- 悬停/聚焦才打开；触屏按住打开；减弱动态时只抬起 2px。`
 
 const INTENSITIES = [
   { value: 24, label: '轻微 24°' },
@@ -258,6 +253,8 @@ export default function BookCardDetail() {
                 {copied ? '已复制' : '复制提示词'}
               </button>
             </div>
+
+            <PromptPanel prompt={PROMPT} />
 
             <dl className="mt-8 space-y-3 border-t border-line pt-6 text-[12px]">
               {[

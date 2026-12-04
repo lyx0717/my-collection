@@ -9,9 +9,9 @@
  * The wallpaper behind a surface's rim bends inward, the way the edge of a
  * thick glass slab refracts, and splits slightly into its colors there. An
  * SVG displacement map drives the bend through `backdrop-filter: url(#…)`,
- * which only Chromium draws; everywhere else nothing happens and the
- * CSS-only glass stays. The element must put `var(--glass-lens,)` last in
- * its backdrop-filter:
+ * which only Chromium draws; Safari and Firefox get a CSS-only rim fallback
+ * (`.liquid-glass--lens-fallback`) so their glass keeps a lit, bevelled edge.
+ * The element must put `var(--glass-lens,)` last in its backdrop-filter:
  *
  *   backdrop-filter: blur(2px) saturate(180%) var(--glass-lens,);
  *
@@ -25,9 +25,12 @@
  */
 
 export const LENS_DEFAULTS = {
-  // The widest the rim gets, in CSS pixels. Small surfaces narrow it to a
-  // third and a half of their short side, so they keep a flat middle.
+  // The widest the rim gets, in CSS pixels. Small surfaces narrow it to
+  // three tenths of their short side, so they keep a flat middle.
   rim: 40,
+  // The hard ceiling of the bend band, in CSS pixels. Apple's Liquid Glass
+  // measures this at 36px; on our 56px top bar the short-side rule wins.
+  maxDepth: 36,
   // How far inward the very edge samples the scene, in rim widths.
   edge: 1.1,
   // How fast the bend falls off across the rim: (1 - d / rim) ^ power.
@@ -306,6 +309,7 @@ export function liquidGlass(el, options = {}) {
   let observer = null;
   const api = {
     supported,
+    fallback: supported ? null : 'rim',
     bezel: 0,
     update(next = {}) {
       opts = { ...opts, ...next };
@@ -315,12 +319,19 @@ export function liquidGlass(el, options = {}) {
     destroy,
   };
   if (!supported) {
-    // Nothing to draw: every call is a no-op.
+    // Safari and Firefox cannot draw url() in backdrop-filter. Add a CSS rim
+    // instead of the displacement map: a hairline of light along the lit
+    // edges and a soft inner shadow, so the surface still reads as glass
+    // rather than a flat translucent rectangle. No layout or pointer impact.
+    el.classList.add('liquid-glass--lens-fallback');
     api.update = () => {};
     api.refresh = () => {};
-    api.destroy = () => {};
+    api.destroy = () => {
+      el.classList.remove('liquid-glass--lens-fallback');
+    };
     return api;
   }
+  el.classList.remove('liquid-glass--lens-fallback');
 
   function clear() {
     token += 1;
@@ -350,7 +361,9 @@ export function liquidGlass(el, options = {}) {
     const cssRadius = Number.parseFloat(style.borderTopLeftRadius) || 0;
     const radius = Math.round(Math.min(opts.radius ?? cssRadius, width / 2, height / 2));
     const corner = opts.corner ?? cornerExponent(style.getPropertyValue('corner-top-left-shape'));
-    const bezel = Math.round(Math.max(4, Math.min(opts.rim, Math.min(width, height) / 3.5)));
+    // Apple's Liquid Glass: the bend runs three tenths of the shorter side,
+    // capped at 36px, so a toolbar and a capsule share the same edge read.
+    const bezel = Math.round(Math.max(4, Math.min(opts.rim, opts.maxDepth, Math.min(width, height) * 0.3)));
     const split = opts.dispersion > 0;
     const key = `${radius}:${bezel}:${corner.toFixed(3)}:${opts.power.toFixed(3)}:${split}`;
     api.bezel = bezel;

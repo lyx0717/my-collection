@@ -7,13 +7,12 @@ import DockDetail from '../effects/dock/DockDetail'
 import { useToast } from '../components/Toast'
 import ToggleStage from '../effects/glass-toggle/ToggleStage'
 import { EFFECTS, getEffect } from '../effects/meta'
+import PromptPanel from '../effects/PromptPanel'
+import { GLASS_TOGGLE_PROMPT as PROMPT } from '../effects/prompts'
 import { useAppearance } from '../store/AppearanceContext'
 import type { ThemeMode } from '../lib/appearance'
 import '../effects/effects.css'
 
-const PROMPT = `做一个 432×224 的液态玻璃明暗开关，作为网页的昼夜切换控件。
-轨道内是像素化的太阳/月亮矩阵，玻璃旋钮用圆角方框 SDF 做倒角折射、色散和边缘高光；轨道外沿一圈 LED 灯带，拨动时灯带绕着玻璃转，光会洒到轨道和页面上。
-点击或左右拖拽切换；键盘可聚焦后用空格/回车。WebGL2 实时渲染，无图片，全部 shader 绘制。拨动后整个页面的明暗主题跟着变。`
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: 'light', label: '浅色' },
@@ -201,6 +200,8 @@ export default function EffectDetailPage() {
                 </Link>
               ) : null}
             </div>
+
+            <PromptPanel prompt={PROMPT} label="通用提示词" />
 
             <dl className="mt-8 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 text-[11.5px]">
               <div>

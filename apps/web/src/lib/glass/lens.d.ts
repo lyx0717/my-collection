@@ -1,6 +1,8 @@
 export interface LensOptions {
-  /** 折射带宽度（CSS px），默认 40；小面板会被自动收窄到短边的 1/3.5 */
+  /** 折射带宽度（CSS px），默认 40；小面板会被自动收窄到短边的 3/10 */
   rim?: number
+  /** 折射带硬上限（CSS px），默认 36 */
+  maxDepth?: number
   /** 位移强度，默认 1.1 */
   edge?: number
   /** 衰减曲线，默认 2.6 */
@@ -20,6 +22,8 @@ export interface LensOptions {
 export interface LiquidGlass {
   /** Chromium 才会画 backdrop-filter: url(#…)，其它浏览器恒为 false */
   supported: boolean
+  /** 非 Chromium 走 CSS rim 降级；Chromium 为 null */
+  fallback: 'rim' | null
   /** 当前折射带实际宽度 */
   bezel: number
   update(next?: LensOptions): void

@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage'
 import ResetPage from './pages/ResetPage'
 import AddRouteGate from './components/AddRouteGate'
 import RequireAuth from './components/RequireAuth'
+import { usePressFeedback } from './lib/glass/usePressFeedback'
 
 // 设置页低频访问：路由级懒加载，把 papaparse 等导入依赖从首屏主包里剥出去
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
@@ -13,6 +14,8 @@ const EffectsPage = lazy(() => import('./pages/EffectsPage'))
 const EffectDetailPage = lazy(() => import('./pages/EffectDetailPage'))
 
 export default function App() {
+  usePressFeedback()
+
   return (
     <>
       <Routes>

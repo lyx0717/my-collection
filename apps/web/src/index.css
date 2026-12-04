@@ -134,8 +134,8 @@
      九层 box-shadow 是 rim light + 倒角，不要合并成一层。 */
   --liquid-nav-bg: rgba(255, 255, 255, 0.10);
   --liquid-nav-shadow:
-    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 1),
-    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.6),
+    inset 1.22px 1.22px 1px -1px rgba(255, 255, 255, 1),
+    inset -1.22px -1.22px 1px -1px rgba(255, 255, 255, 0.6),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.3),
     0 0 0 0.5px rgba(15, 20, 35, 0.1),
     0 6px 20px -8px rgba(15, 20, 35, 0.22),
@@ -301,8 +301,8 @@
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --liquid-nav-bg: rgba(30, 30, 34, 0.26);
   --liquid-nav-shadow:
-    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.46),
-    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.18),
+    inset 1.22px 1.22px 1px -1px rgba(255, 255, 255, 0.46),
+    inset -1.22px -1.22px 1px -1px rgba(255, 255, 255, 0.18),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
     0 0 0 0.5px rgba(0, 0, 0, 0.28),
     0 6px 18px -8px rgba(0, 0, 0, 0.6),
@@ -622,6 +622,64 @@ html[data-glass='on'] .liquid-glass--refract {
   backdrop-filter: var(--lg-blur) var(--glass-lens,);
 }
 
+/* —— Safari / Firefox 的玻璃边缘降级 ——
+   这两家不画 backdrop-filter: url(#…)，lens.js 在检测失败时给元素加
+   .liquid-glass--lens-fallback。没有真实的背景位移，就补一层按 iOS
+   实测比例画的边缘光：受光的左上边约 1.2px 亮线、背光边 0.5px 暗线，
+   再叠一层很淡的内缘渐变，让边缘仍有「玻璃有厚度」的读法。
+   纯装饰层，不参与布局，也不吃点击。 */
+html[data-glass='on'] .liquid-glass--lens-fallback {
+  isolation: isolate;
+}
+
+/* 顶栏是 fixed，不能给它加 position: relative；胶囊导航是 static，
+   需要它自己成为 ::after 的包含块。 */
+html[data-glass='on'] .liquid-glass--nav.liquid-glass--lens-fallback {
+  position: relative;
+}
+
+html[data-glass='on'] .liquid-glass--lens-fallback::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.5),
+    inset 1.2px 1.2px 1px -1px rgba(255, 255, 255, 0.72),
+    inset -1.2px -1.2px 1px -1px rgba(255, 255, 255, 0.32),
+    inset 0 -1.2px 1px -1px rgba(15, 20, 35, 0.1);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.03) 13%,
+      transparent 30%,
+      transparent 82%,
+      rgba(255, 255, 255, 0.05) 100%
+    ),
+    radial-gradient(130% 80% at 18% 0%, rgba(255, 255, 255, 0.14), transparent 58%);
+}
+
+html[data-theme='dark'][data-glass='on'] .liquid-glass--lens-fallback::after {
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    inset 1.2px 1.2px 1px -1px rgba(255, 255, 255, 0.34),
+    inset -1.2px -1.2px 1px -1px rgba(255, 255, 255, 0.12),
+    inset 0 -1.2px 1px -1px rgba(0, 0, 0, 0.4);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.02) 13%,
+      transparent 30%,
+      transparent 82%,
+      rgba(255, 255, 255, 0.025) 100%
+    ),
+    radial-gradient(130% 80% at 18% 0%, rgba(255, 255, 255, 0.07), transparent 58%);
+}
+
 html[data-glass='on'] .liquid-glass--bar {
   --lg-bg: var(--liquid-bar-bg);
   --lg-shadow: var(--liquid-bar-shadow);
@@ -683,8 +741,9 @@ html[data-glass='on'] .liquid-glass--field:focus-within {
    与普通毛玻璃的唯一区别是边缘会折射：lens.js 把一张九宫格位移图塞进
    backdrop-filter: url(#…)，背后的像素在边缘被「掰」进去，圆角处弯折。
    所以这里的 blur 只有 2px —— 真玻璃是清楚的，糊成一片就变毛玻璃了。
-   折射只在 Chromium 生效；Safari / Firefox 拿不到 url()，只剩下面的
-   rim + 轻微模糊，看上去仍是一块玻璃（降级不塌）。
+   折射只在 Chromium 生效；Safari / Firefox 拿不到 url()，改由
+   .liquid-glass--lens-fallback 补一层 1.22px 的 rim 光与 0.5px 边线，
+   再配合轻微模糊，仍是一块有厚度的玻璃（降级不塌）。
    --glass-lens 由 lens.js 写入，末尾那个逗号是「未定义时为空串」的写法。 */
 html[data-glass='on'] .liquid-glass--nav {
   --lg-bg: var(--liquid-nav-bg);

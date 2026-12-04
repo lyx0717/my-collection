@@ -13,6 +13,8 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import DockBar from '../../components/DockBar'
+import PromptPanel from '../PromptPanel'
+import { DOCK_PROMPT } from '../prompts'
 import { useToast } from '../../components/Toast'
 import { useAppearance } from '../../store/AppearanceContext'
 import { resolvedTheme } from '../../lib/appearance'
@@ -37,15 +39,6 @@ declare global {
 
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2]
 
-const DOCK_PROMPT = `做一个 1080×1350 的桌面 Dock 动效，十秒无缝循环，纯 Canvas 2D、无图片。
-画面：浅色桌面，中间一块白色磨砂 Dock（圆角、半透明、顶边高光、底部柔和反射），
-五枚图标从左到右：蓝色 Files、珊瑚色 Messages、紫色 Music、暖色 Photos、绿色 Calendar。
-0–1.4s：Dock 从一条细线展开，图标依次弹性升起；
-2–7s：光标扫过，靠近的图标按高斯衰减放大、上浮、轻微 3D 倾斜，Dock 跟着变宽，
-最近图标上方浮出名称胶囊，Dock 顶边有一道跟着光标移动的高光；
-点击各自的小动作：Files 文件夹前倾、两张纸升起来；Messages 弹红色角标；Music 玻璃封套裂开、唱片转起来、出现均衡器；Photos 照片抬起；Calendar 落一个勾；随后 Messages 发一颗小气泡、角标消失。点击过的图标下面跑三点省略号。
-8.1–9s：图标从右到左虚化淡出，9.1–10s Dock 折回一条线，首尾接上。
-交互：所有会动的元素都由同一个 render(t) 现算，点击声可用 WebAudio 轻点一下；prefers-reduced-motion 时只画静止首帧。`
 
 export default function DockDetail() {
   const toast = useToast()
@@ -506,6 +499,8 @@ export default function DockDetail() {
                 {copied ? '已复制' : '复制提示词'}
               </button>
             </div>
+
+            <PromptPanel prompt={DOCK_PROMPT} />
 
             {sourceOpen ? (
               <div className="fx-source">
